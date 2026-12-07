@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpeedTest</title>
+    <style>
+        body {
+            background-color: #0b0e14;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .gauge {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            border: 8px solid #1f2937;
+            border-top: 8px solid #00f2fe;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            box-shadow: 0 0 25px rgba(0, 242, 254, 0.2);
+        }
+        .speed-val { font-size: 48px; font-weight: bold; color: #00f2fe; }
+        .unit { font-size: 16px; color: #9ca3af; }
+        .status { font-size: 14px; color: #9ca3af; margin-bottom: 20px; }
+        button {
+            background: linear-gradient(45deg, #00f2fe, #4facfe);
+            border: none;
+            padding: 15px 45px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #0b0e14;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.4);
+        }
+        button:disabled { background: #374151; color: #9ca3af; box-shadow: none; }
+    </style>
+</head>
+<body>
+    <div class="gauge">
+        <div class="speed-val" id="speed">0.0</div>
+        <div class="unit">Mbps</div>
+    </div>
+    <div class="status" id="status">Tap GO to test internet speed</div>
+    <button id="startBtn" onclick="startTest()">GO</button>
+
+    <script>
+        async function startTest() {
+            const btn = document.getElementById('startBtn');
+            const speedDisplay = document.getElementById('speed');
+            const statusDisplay = document.getElementById('status');
+            
+            btn.disabled = true;
+            statusDisplay.innerText = "Testing Download Speed...";
+            speedDisplay.innerText = "0.0";
+
+            const fileUrl = "https://cloudflare.com"; 
+            const startTime = new Date().getTime();
+
+            try {
+                const response = await fetch(fileUrl + "&t=" + startTime);
+                const reader = response.body.getReader();
+                let receivedBytes = 0;
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    receivedBytes += value.length;
+                    
+                    const currentTime = new Date().getTime();
+                    const durationInSeconds = (currentTime - startTime) / 1000;
+                    if (durationInSeconds > 0) {
+                        const bitsLoaded = receivedBytes * 8;
+                        const speedMbps = (bitsLoaded / durationInSeconds / 1000000).toFixed(1);
+                        speedDisplay.innerText = speedMbps;
+                    }
+                }
+                statusDisplay.innerText = "Test Completed!";
+            } catch (error) {
+                statusDisplay.innerText = "Connection Error. Check Internet.";
+            }
+            btn.disabled = false;
+        }
+    </script>
+</body>
+</html>
